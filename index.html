@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>素材分类标注库</title>
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="./assets/core.js"></script>
+    <script defer src="./assets/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Supabase Media Library</p>
+          <h1>素材分类标注库</h1>
+        </div>
+        <div class="topbar-actions">
+          <span id="statusText" class="status-pill">准备中</span>
+          <button id="openSetupBtn" class="ghost-button" type="button">设置</button>
+          <button id="signOutBtn" class="ghost-button hidden" type="button">退出</button>
+        </div>
+      </header>
+
+      <section id="setupPanel" class="panel setup-panel">
+        <div>
+          <h2>连接 Supabase</h2>
+          <p>填写项目 URL 和 anon key。anon key 可以放在网页里，不能填写 service role key。</p>
+        </div>
+        <form id="setupForm" class="setup-grid">
+          <label>
+            Project URL
+            <input id="supabaseUrlInput" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off">
+          </label>
+          <label>
+            Anon Key
+            <input id="supabaseKeyInput" type="password" placeholder="eyJ..." autocomplete="off">
+          </label>
+          <button class="primary-button" type="submit">保存连接</button>
+        </form>
+      </section>
+
+      <section id="authPanel" class="panel auth-panel hidden">
+        <div>
+          <h2>登录同步空间</h2>
+          <p>电脑和手机使用同一个账号登录，就能看到同一套图片、视频和标注。</p>
+        </div>
+        <form id="authForm" class="auth-form">
+          <label>
+            邮箱
+            <input id="emailInput" type="email" required placeholder="you@example.com" autocomplete="email">
+          </label>
+          <label>
+            密码
+            <input id="passwordInput" type="password" required minlength="6" placeholder="至少 6 位" autocomplete="current-password">
+          </label>
+          <div class="button-row">
+            <button id="signInBtn" class="primary-button" type="button">登录</button>
+            <button id="signUpBtn" class="secondary-button" type="button">注册</button>
+          </div>
+        </form>
+      </section>
+
+      <main id="workspace" class="workspace hidden">
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="section-head">
+              <h2>分类</h2>
+              <button id="showAllBtn" class="icon-button active" type="button" title="全部">全</button>
+            </div>
+            <form id="categoryForm" class="category-form">
+              <input id="categoryNameInput" type="text" maxlength="80" placeholder="新分类">
+              <input id="categoryColorInput" type="color" value="#2563eb" title="分类颜色">
+              <button class="primary-button compact" type="submit">添加</button>
+            </form>
+            <div id="categoryList" class="category-list"></div>
+          </section>
+
+          <section class="panel upload-panel">
+            <h2>上传</h2>
+            <div id="dropZone" class="drop-zone">
+              <input id="fileInput" type="file" accept="image/*,video/*" multiple>
+              <strong>选择或拖入图片/视频</strong>
+              <span>支持多选，文件会同步到 Supabase</span>
+            </div>
+            <label>
+              上传到分类
+              <select id="uploadCategorySelect"></select>
+            </label>
+            <label>
+              默认标签
+              <input id="uploadTagsInput" type="text" placeholder="旅行, 工作, 参考">
+            </label>
+            <label>
+              默认备注
+              <textarea id="uploadNoteInput" rows="3" placeholder="这批素材的说明"></textarea>
+            </label>
+            <button id="uploadBtn" class="primary-button full" type="button">上传所选文件</button>
+          </section>
+        </aside>
+
+        <section class="content">
+          <section class="panel toolbar">
+            <label class="search-field">
+              搜索
+              <input id="searchInput" type="search" placeholder="标题、备注、标签、文件名">
+            </label>
+            <label>
+              类型
+              <select id="typeFilter">
+                <option value="">全部</option>
+                <option value="image">图片</option>
+                <option value="video">视频</option>
+              </select>
+            </label>
+            <label class="checkline">
+              <input id="favoriteFilter" type="checkbox">
+              只看星标
+            </label>
+          </section>
+
+          <section class="panel gallery-panel">
+            <div class="section-head">
+              <h2>素材</h2>
+              <span id="itemCount" class="muted">0 个</span>
+            </div>
+            <div id="emptyState" class="empty-state">还没有素材，先上传图片或视频。</div>
+            <div id="gallery" class="gallery"></div>
+          </section>
+        </section>
+
+        <aside class="details">
+          <section class="panel details-panel">
+            <div class="section-head">
+              <h2>标注</h2>
+              <button id="deleteItemBtn" class="danger-button hidden" type="button">删除</button>
+            </div>
+            <div id="detailsEmpty" class="empty-state compact-empty">选择一个素材后编辑标注。</div>
+            <form id="detailsForm" class="details-form hidden">
+              <div id="previewBox" class="preview-box"></div>
+              <label>
+                标题
+                <input id="titleInput" type="text" maxlength="120">
+              </label>
+              <label>
+                分类
+                <select id="detailsCategorySelect"></select>
+              </label>
+              <label>
+                标签
+                <input id="tagsInput" type="text" placeholder="用逗号或空格分隔">
+              </label>
+              <label>
+                备注
+                <textarea id="noteInput" rows="5"></textarea>
+              </label>
+              <label class="checkline">
+                <input id="favoriteInput" type="checkbox">
+                星标收藏
+              </label>
+              <div class="meta-lines" id="metaLines"></div>
+              <button class="primary-button full" type="submit">保存标注</button>
+            </form>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>
